@@ -1,0 +1,21 @@
+{
+  "name": "lowkeydrip",
+  "version": "1.0.0",
+  "description": "LOWKEY DRIP — GenZ pants brand website",
+  "main": "index.js",
+  "scripts": {
+    "dev": "docker compose up",
+    "dev:tools": "docker compose --profile tools up",
+    "dev:build": "docker compose up --build",
+    "down": "docker compose down",
+    "down:volumes": "docker compose down -v",
+    "logs": "docker compose logs -f",
+    "db:reset": "docker compose down -v && docker compose up -d db",
+    "db:shell": "docker exec -it lowkeydrip_db psql -U lowkeydrip_user -d lowkeydrip",
+    "prod:deploy": "docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d"
+  },
+  "keywords": ["fashion", "genz", "ecommerce", "pants"],
+  "author": "LOWKEY DRIP",
+  "license": "UNLICENSED",
+  "private": true
+}

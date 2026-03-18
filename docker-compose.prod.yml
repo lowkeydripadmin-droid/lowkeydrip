@@ -1,0 +1,30 @@
+# ============================================
+# LOWKEY DRIP — Docker Compose (Production)
+# Used on EC2: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# ============================================
+
+version: '3.9'
+
+services:
+
+  web:
+    # In prod, use the pre-built image from ECR (not build from source)
+    image: ${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG:-latest}
+    volumes: []             # no local mounts in prod
+    environment:
+      - NODE_ENV=production
+    ports:
+      - "80:80"
+      - "443:443"           # HTTPS via Certbot/SSL
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  db:
+    # In prod, DB is AWS RDS — no local postgres container needed
+    # This service is intentionally left empty to be overridden
+    profiles:
+      - local-only          # won't start in prod

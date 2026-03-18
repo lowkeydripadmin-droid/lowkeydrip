@@ -1,0 +1,24 @@
+# ── Environment ───────────────────────────
+.env
+.env.local
+.env.production
+
+# ── Node ──────────────────────────────────
+node_modules/
+npm-debug.log*
+
+# ── OS ────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── IDE ───────────────────────────────────
+.vscode/
+.idea/
+*.swp
+
+# ── Docker ────────────────────────────────
+*.log
+
+# ── Build artifacts ───────────────────────
+dist/
+build/

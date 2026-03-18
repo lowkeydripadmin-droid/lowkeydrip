@@ -1,0 +1,78 @@
+# ============================================
+# LOWKEY DRIP — Docker Compose (Local Dev)
+# Run: docker compose up
+# ============================================
+
+version: '3.9'
+
+services:
+
+  # ── Web / Nginx ──────────────────────────
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: lowkeydrip_web
+    ports:
+      - "80:80"
+    volumes:
+      # Hot reload: mount local files directly (dev only)
+      - .:/usr/share/nginx/html:ro
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/app.conf:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - NODE_ENV=development
+    networks:
+      - lowkeydrip_net
+    restart: unless-stopped
+
+  # ── PostgreSQL Database ───────────────────
+  db:
+    image: postgres:16-alpine
+    container_name: lowkeydrip_db
+    ports:
+      - "5432:5432"       # exposed locally so you can connect via DBeaver/TablePlus
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-lowkeydrip}
+      POSTGRES_USER: ${POSTGRES_USER:-lowkeydrip_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_local}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d   # auto-runs on first start
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lowkeydrip_user} -d ${POSTGRES_DB:-lowkeydrip}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - lowkeydrip_net
+    restart: unless-stopped
+
+  # ── pgAdmin (optional DB UI) ──────────────
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: lowkeydrip_pgadmin
+    ports:
+      - "5050:80"         # visit http://localhost:5050
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@lowkeydrip.in
+      PGADMIN_DEFAULT_PASSWORD: admin
+    depends_on:
+      - db
+    networks:
+      - lowkeydrip_net
+    profiles:
+      - tools             # only starts with: docker compose --profile tools up
+
+# ── Volumes ───────────────────────────────
+volumes:
+  postgres_data:
+    driver: local
+
+# ── Networks ──────────────────────────────
+networks:
+  lowkeydrip_net:
+    driver: bridge
